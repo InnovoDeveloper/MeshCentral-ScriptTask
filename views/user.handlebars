@@ -1461,12 +1461,12 @@ function reuseDevicesFromBatch(batchId) {
 
     var pickerHtml = '<div style="font-size:13px;">';
     pickerHtml += 'Run a different script on <b>' + nodes.length + '</b> devices from <b>' + escHtml(run.scriptName || '(unnamed batch)') + '</b>.<br/><br/>';
-    pickerHtml += '<input type="text" id="reuseScriptSearch" placeholder="Filter scripts..." style="width:100%;padding:6px 8px;font-size:12px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--fg);margin-bottom:8px;" oninput="reuseFilterScripts(this.value);" />';
+    pickerHtml += '<input type="text" id="reuseScriptSearch" placeholder="Filter scripts..." style="width:100%;padding:6px 8px;font-size:12px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--fg);margin-bottom:8px;" oninput="pluginHandler.innovoscripttask.reuseFilterScripts(this.value);" />';
     pickerHtml += '<div id="reuseScriptList" style="max-height:50vh;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);">';
     allScripts.forEach(function(s) {
         var catBadge = s.category ? '<span style="font-size:10px;padding:1px 6px;border-radius:4px;background:var(--bg3);color:var(--fg2);margin-left:6px;">' + escHtml(s.category) + '</span>' : '';
         var desc = s.description ? '<div style="font-size:11px;color:var(--fg3);margin-top:2px;">' + escHtml(s.description) + '</div>' : '';
-        pickerHtml += '<div class="reuseScriptRow" data-search="' + escHtml((s.name + ' ' + (s.description || '') + ' ' + (s.category || '')).toLowerCase()) + '" data-script-id="' + s._id + '" data-script-name="' + escHtml(s.name) + '" data-script-type="' + s.type + '" style="padding:6px 10px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="reusePickScript(this);">';
+        pickerHtml += '<div class="reuseScriptRow" data-search="' + escHtml((s.name + ' ' + (s.description || '') + ' ' + (s.category || '')).toLowerCase()) + '" data-script-id="' + s._id + '" data-script-name="' + escHtml(s.name) + '" data-script-type="' + s.type + '" style="padding:6px 10px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="pluginHandler.innovoscripttask.reusePickScript(this);">';
         pickerHtml += '<span style="font-weight:500;">' + escHtml(s.name) + '</span><span style="font-size:10px;color:var(--fg3);margin-left:6px;">' + s.type + '</span>' + catBadge;
         pickerHtml += desc;
         pickerHtml += '</div>';
@@ -1477,7 +1477,14 @@ function reuseDevicesFromBatch(batchId) {
     // dialog can read them (parent.setDialogMode unmounts the iframe DOM).
     window._reuseFlow = { batchId: batchId, nodes: nodes, nodeNames: nodeNames, run: run };
 
-    parent.setDialogMode(2, "Pick a Script", 0, null, pickerHtml);
+    // The picker is drawn in the outer MeshCentral page, not in this frame,
+    // so its inline handlers can only reach these two functions through
+    // the outer page's pluginHandler object.
+    parent.pluginHandler.innovoscripttask.reusePickScript = reusePickScript;
+    parent.pluginHandler.innovoscripttask.reuseFilterScripts = reuseFilterScripts;
+
+    // Buttons = 2: a Close button and the close mark (0 left Esc as the only way out).
+    parent.setDialogMode(2, "Pick a Script", 2, null, pickerHtml);
 }
 
 // Filter the script picker list as the user types.
